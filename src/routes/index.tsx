@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { useReveal } from "@/hooks/use-reveal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useLang } from "@/lib/i18n";
@@ -7,6 +8,7 @@ import { SiteNav, SiteFooter, StickyContact } from "@/components/site-chrome";
 import { NEWS, PRODUCTS, CONTACT } from "@/content/site";
 import heroA from "@/assets/yt/A176170525442.webp";
 import heroB from "@/assets/yt/hero-b.jpg";
+import heroPanel from "@/assets/hero.jpg";
 import bgLiving from "@/assets/yt/bg-living.png";
 import bgDisplay from "@/assets/yt/bg-display.png";
 import phoneCutout from "@/assets/yt/phone-cutout.png";
@@ -55,120 +57,127 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function HeroSlideA() {
-  const { t, lang } = useLang();
-  return (
-    <div className="mx-auto max-w-[1480px] px-6 md:px-12">
-      <div className="reveal in">
-        <div className="flex items-center gap-4 text-eyebrow text-muted-foreground mb-8">
-          <span className="h-px w-10 bg-accent shrink-0" />
-          <span className="break-words">Apple HomeKit · Smart Living 智能生活 · Hsinchu 新竹</span>
-        </div>
-        {lang === "中" ? (
-          <h1 className="text-display text-[11vw] md:text-[7.5vw] lg:text-[7rem] max-w-[14ch] break-words">
-            安靜的科技，
-            <br /><span className="italic-serif text-accent">溫暖的家。</span>
-          </h1>
-        ) : (
-          <h1 className="text-display text-[12vw] md:text-[7.5vw] lg:text-[7rem] max-w-[14ch] break-words">
-            Smart living,
-            <br /><span className="italic-serif text-accent">redefined.</span>
-          </h1>
-        )}
-      </div>
+/* ───────── Hero — Hero工廠 H01 Flow Field ─────────
+   Slide 1 designed (cyan flow lines that bend away from the cursor), slides 2–4 real photos,
+   each with its own copy, reveal (shutters → circle → diagonal) and text entrance.
+   Header is fixed (120px mobile / 128px desktop) above the hero. */
+const HERO_H =
+  "h-[max(460px,min(560px,calc(100svh-252px)))] md:h-[min(70svh,640px)] lg:h-[max(480px,min(80svh,750px,calc(100svh-128px)))]";
 
-      <div className="mt-10 grid grid-cols-12 gap-6 items-center">
-        <div className="col-span-12 md:col-span-5 reveal in min-w-0">
-          <p className="text-base md:text-[17px] text-muted-foreground leading-[1.8] max-w-md break-words">
-            {t(
-              "Apple HomeKit design & installation in Hsinchu. We make technology disappear so home can be felt.",
-              "我們在新竹提供 Apple HomeKit 智慧家庭設計與安裝服務。讓科技隱於生活之中，讓家的溫度被真正感受。"
-            )}
-          </p>
-          <div className="mt-8 flex items-center gap-6 flex-wrap">
-            <a href="#systems"
-              className="inline-flex items-center gap-3 text-eyebrow text-foreground border-b border-foreground pb-1 hover:text-accent hover:border-accent transition-colors">
-              {t("Explore systems", "探索系統")} <span aria-hidden>→</span>
-            </a>
-            <a href="#contact"
-              className="text-eyebrow text-muted-foreground hover:text-foreground transition-colors">
-              {t("Book a visit", "預約參觀")}
-            </a>
-          </div>
-        </div>
-        <div className="col-span-12 md:col-span-7 md:col-start-6 reveal in -mt-6 md:-mt-16 min-w-0">
-          <div className="relative aspect-[16/10] overflow-hidden bg-surface">
-            <img src={heroA} alt="Yingting Smart living showcase" fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-tr from-background/15 via-transparent to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-eyebrow">
-              <span className="bg-background/85 backdrop-blur px-3 py-1.5">Apple HomeKit</span>
-              <span className="bg-background/85 backdrop-blur px-3 py-1.5">2026 · Showroom</span>
-            </div>
-          </div>
-        </div>
+function HeroCopy({ eyebrow, title, body, primary, secondary, main = false, dark = false }: {
+  eyebrow: string; title: ReactNode; body: string;
+  primary: { href: string; label: string }; secondary: { href: string; label: string };
+  main?: boolean; dark?: boolean;
+}) {
+  const H = main ? "h1" : "h2";
+  const ink = dark ? "text-foreground" : "text-white";
+  return (
+    <div className="mx-auto flex h-full max-w-[1480px] flex-col justify-center px-6 pb-14 md:px-12">
+      <div data-hero-in className={`mb-7 flex items-center gap-4 text-eyebrow ${dark ? "text-muted-foreground" : "text-white/90"}`}>
+        <span className="h-px w-10 shrink-0 bg-accent" />
+        <span className="break-words">{eyebrow}</span>
+      </div>
+      <H data-hero-title
+        className={`text-display max-w-[14ch] break-words text-[13vw] md:text-[7vw] lg:text-[6.25rem] ${ink} ${dark ? "" : "[text-shadow:0_4px_32px_rgba(0,0,0,0.45)]"}`}>
+        {title}
+      </H>
+      <p data-hero-in className={`mt-7 max-w-md break-words text-base leading-[1.8] md:text-[17px] ${dark ? "text-muted-foreground" : "text-white/85"}`}>
+        {body}
+      </p>
+      <div data-hero-in className="mt-8 flex flex-wrap items-center gap-6">
+        <a href={primary.href}
+          className={`inline-flex items-center gap-3 rounded-full px-6 py-3 text-eyebrow transition-colors ${dark ? "bg-foreground text-background hover:bg-accent hover:text-accent-foreground" : "bg-white text-foreground hover:bg-accent"}`}>
+          {primary.label} <span aria-hidden>→</span>
+        </a>
+        <a href={secondary.href}
+          className={`border-b pb-1 text-eyebrow transition-colors ${dark ? "border-foreground text-foreground hover:border-accent hover:text-accent" : "border-white text-white hover:border-accent hover:text-accent"}`}>
+          {secondary.label}
+        </a>
       </div>
     </div>
   );
 }
 
-function HeroSlideB() {
+function HeroSlides() {
   const { t, lang } = useLang();
-  return (
-    <div className="absolute inset-0">
-      <img src={heroB} alt="Smart home atmosphere" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/10" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent" />
-      <div className="relative h-full mx-auto max-w-[1480px] px-6 md:px-12 flex flex-col justify-end pb-20 md:pb-28">
-        <div className="max-w-2xl min-w-0">
-          <div className="flex items-center gap-4 text-eyebrow text-white/95 mb-6">
-            <span className="h-px w-10 bg-accent shrink-0" />
-            <span>The Quiet Home · 靜謐之家</span>
-          </div>
-          {lang === "中" ? (
-            <h2 className="text-display text-white text-5xl md:text-7xl lg:text-[6.5rem] break-words [text-shadow:0_4px_32px_rgba(0,0,0,0.55)]">
-              懂你的<br /><span className="italic-serif text-accent">家。</span>
-            </h2>
-          ) : (
-            <h2 className="text-display text-white text-5xl md:text-7xl lg:text-[6.5rem] break-words [text-shadow:0_4px_32px_rgba(0,0,0,0.55)]">
-              A home that<br /><span className="italic-serif text-accent">listens.</span>
-            </h2>
+  const zh = lang === "中";
+  const accent = (s: string) => <span className="italic-serif text-accent">{s}</span>;
+  const explore = { href: "#systems", label: t("Explore systems", "探索系統") };
+  const visit = { href: "#contact", label: t("Book a visit", "預約參觀") };
+  const slides: HeroSlide[] = [
+    {
+      kind: "designed", canvas: "flow", reveal: "fade", textFx: "chars",
+      content: (
+        <HeroCopy main dark
+          eyebrow="Apple HomeKit · Smart Living 智能生活 · Hsinchu 新竹"
+          title={zh ? <>安靜的科技，<br />{accent("溫暖的家。")}</> : <>Smart living,<br />{accent("redefined.")}</>}
+          body={t(
+            "Apple HomeKit design & installation in Hsinchu. We make technology disappear so home can be felt.",
+            "我們在新竹提供 Apple HomeKit 智慧家庭設計與安裝服務。讓科技隱於生活之中，讓家的溫度被真正感受。",
           )}
-          <p className="mt-8 max-w-md text-[15px] leading-[1.85] text-white/85 break-words [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">
-            {t(
-              "Ambient light, climate and voice — composed in quiet harmony, ready the moment you arrive.",
-              "燈光、空調與語音以靜謐和諧的方式運作，在你抵達的那一刻就已準備好。"
-            )}
-          </p>
-        </div>
-      </div>
-    </div>
+          primary={explore} secondary={visit} />
+      ),
+    },
+    {
+      kind: "photo", src: heroB, alt: t("Living room with ambient smart lighting at dusk", "黃昏時開啟智慧情境燈光的客廳"),
+      reveal: "shutters", textFx: "blur",
+      content: (
+        <HeroCopy
+          eyebrow={zh ? "靜謐之家" : "The Quiet Home"}
+          title={zh ? <>懂你的<br />{accent("家。")}</> : <>A home that<br />{accent("listens.")}</>}
+          body={t(
+            "Ambient light, climate and voice — composed in quiet harmony, ready the moment you arrive.",
+            "燈光、空調與語音以靜謐和諧的方式運作，在你抵達的那一刻就已準備好。",
+          )}
+          primary={explore} secondary={visit} />
+      ),
+    },
+    {
+      kind: "photo", src: heroPanel, alt: t("Smart home wall panel glowing in a warm living room", "暖色客廳中的智慧家庭牆面控制面板"),
+      reveal: "circle", textFx: "lines",
+      content: (
+        <HeroCopy
+          eyebrow={zh ? "一個介面" : "One Interface"}
+          title={zh ? <>一塊面板，<br />{accent("掌握全屋。")}</> : <>One panel.<br />{accent("Every room.")}</>}
+          body={t(
+            "Lighting, climate, curtains and scenes — on the wall, on your iPhone, or just ask Siri.",
+            "燈光、空調、窗簾與情境，牆上面板、iPhone 或直接問 Siri 都能控制。",
+          )}
+          primary={explore} secondary={visit} />
+      ),
+    },
+    {
+      kind: "photo", src: heroA, alt: t("Modern home with Apple HomeKit controls", "搭配 Apple HomeKit 控制介面的現代住宅"),
+      reveal: "diagonal", textFx: "words",
+      content: (
+        <HeroCopy
+          eyebrow={zh ? "新竹 · 規劃到交屋" : "Hsinchu · Plan to handover"}
+          title={zh ? <>從設計，<br />{accent("到入住。")}</> : <>From plan<br />{accent("to move-in.")}</>}
+          body={t(
+            "We design, install and hand over a working HomeKit home. Visit the showroom and try it first.",
+            "我們負責規劃、安裝並交付一個真正運作的 HomeKit 智慧家。歡迎先到展示間親自體驗。",
+          )}
+          primary={visit} secondary={explore} />
+      ),
+    },
+  ];
+  return (
+    <HeroStage
+      key={lang}
+      slides={slides}
+      className={HERO_H}
+      overlay="linear-gradient(90deg, rgba(14,22,28,0.78) 0%, rgba(14,22,28,0.5) 50%, rgba(14,22,28,0.15) 100%)"
+      designedBg="radial-gradient(100% 90% at 82% 40%, #e3f3f7 0%, #F3F5F6 55%, #eef1f2 100%)"
+      canvasColor="#5fb8cc"
+      accent="#7ccbdc"
+    />
   );
 }
 
 function Hero() {
-  const [slide, setSlide] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setSlide((s) => (s + 1) % 2), 7000);
-    return () => clearInterval(t);
-  }, []);
   return (
-    <section id="top" className="relative pt-[156px] md:pt-32 pb-12 md:pb-20 overflow-hidden">
-      <div className="relative min-h-[78vh] md:min-h-[82vh]">
-        <div className={`transition-opacity duration-[1400ms] ease-out ${slide === 0 ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0"}`}>
-          <HeroSlideA />
-        </div>
-        <div className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${slide === 1 ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-          <HeroSlideB />
-        </div>
-        {/* slide indicator */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3">
-          {[0,1].map((i) => (
-            <button key={i} onClick={() => setSlide(i)} aria-label={`Slide ${i+1}`}
-              className={`h-px transition-all duration-700 ${slide === i ? "w-12 bg-accent" : "w-6 bg-border"}`} />
-          ))}
-        </div>
-      </div>
+    <section id="top" className="relative pt-[132px] md:pt-32 pb-12 md:pb-20 overflow-hidden">
+      <HeroSlides />
 
       <div className="mt-16 md:mt-20 border-y border-border py-5 overflow-hidden">
         <div className="flex gap-12 whitespace-nowrap text-eyebrow text-muted-foreground animate-[scroll_45s_linear_infinite]">
