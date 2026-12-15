@@ -60,9 +60,11 @@ export const Route = createFileRoute("/")({
 /* ───────── Hero — Hero工廠 H01 Flow Field ─────────
    Slide 1 designed (cyan flow lines that bend away from the cursor), slides 2–4 real photos,
    each with its own copy, reveal (shutters → circle → diagonal) and text entrance.
-   Header is fixed (120px mobile / 128px desktop) above the hero. */
+   Header is fixed (120px mobile / 112px from md); the hero starts at 132px / 128px.
+   Sizes (Hero工廠 round 2): phone max(440, min(560, 100svh − 132 − 120)), tablet portrait min(70svh, 640),
+   laptop/desktop min(80svh, 750, 100svh − 128 − 64) but never below 460, so the next section peeks. */
 const HERO_H =
-  "h-[max(460px,min(560px,calc(100svh-252px)))] md:h-[min(70svh,640px)] lg:h-[max(480px,min(80svh,750px,calc(100svh-128px)))]";
+  "h-[max(440px,min(560px,calc(100svh-252px)))] md:h-[min(70svh,640px)] lg:h-[max(460px,min(80svh,750px,calc(100svh-192px)))]";
 
 function HeroCopy({ eyebrow, title, body, primary, secondary, main = false, dark = false }: {
   eyebrow: string; title: ReactNode; body: string;
@@ -73,7 +75,7 @@ function HeroCopy({ eyebrow, title, body, primary, secondary, main = false, dark
   const ink = dark ? "text-foreground" : "text-white";
   return (
     <div className="mx-auto flex h-full max-w-[1480px] flex-col justify-center px-6 pb-14 md:px-12">
-      <div data-hero-in className={`mb-7 flex items-center gap-4 text-eyebrow ${dark ? "text-muted-foreground" : "text-white/90"}`}>
+      <div data-hero-in className={`mb-7 flex items-center gap-4 text-eyebrow max-md:[@media(max-height:700px)]:mb-4 ${dark ? "text-muted-foreground" : "text-white/90"}`}>
         <span className="h-px w-10 shrink-0 bg-accent" />
         <span className="break-words">{eyebrow}</span>
       </div>
@@ -81,10 +83,10 @@ function HeroCopy({ eyebrow, title, body, primary, secondary, main = false, dark
         className={`text-display max-w-[14ch] break-words text-[13vw] md:text-[7vw] lg:text-[6.25rem] ${ink} ${dark ? "" : "[text-shadow:0_4px_32px_rgba(0,0,0,0.45)]"}`}>
         {title}
       </H>
-      <p data-hero-in className={`mt-7 max-w-md break-words text-base leading-[1.8] md:text-[17px] ${dark ? "text-muted-foreground" : "text-white/85"}`}>
+      <p data-hero-in className={`mt-7 max-w-md break-words text-base leading-[1.8] max-md:[@media(max-height:700px)]:mt-4 max-md:[@media(max-height:700px)]:leading-[1.65] md:text-[17px] ${dark ? "text-muted-foreground" : "text-white/85"}`}>
         {body}
       </p>
-      <div data-hero-in className="mt-8 flex flex-wrap items-center gap-6">
+      <div data-hero-in className="mt-8 flex flex-wrap items-center gap-6 max-md:[@media(max-height:700px)]:mt-5">
         <a href={primary.href}
           className={`inline-flex items-center gap-3 rounded-full px-6 py-3 text-eyebrow transition-colors ${dark ? "bg-foreground text-background hover:bg-accent hover:text-accent-foreground" : "bg-white text-foreground hover:bg-accent"}`}>
           {primary.label} <span aria-hidden>→</span>
@@ -138,10 +140,10 @@ function HeroSlides() {
       content: (
         <HeroCopy
           eyebrow={zh ? "一個介面" : "One Interface"}
-          title={zh ? <>一塊面板，<br />{accent("掌握全屋。")}</> : <>One panel.<br />{accent("Every room.")}</>}
+          title={zh ? <>一處管理，<br />{accent("掌握全屋。")}</> : <>One place.<br />{accent("Every room.")}</>}
           body={t(
-            "Lighting, climate, curtains and scenes — on the wall, on your iPhone, or just ask Siri.",
-            "燈光、空調、窗簾與情境，牆上面板、iPhone 或直接問 Siri 都能控制。",
+            "Lights, AC, locks and sensors, managed together in the Home app on your iPhone, iPad or Apple Watch.",
+            "燈光、空調、門鎖與感應器，集中在 iPhone、iPad 或 Apple Watch 的「家庭」App 裡管理。",
           )}
           primary={explore} secondary={visit} />
       ),
@@ -154,8 +156,8 @@ function HeroSlides() {
           eyebrow={zh ? "新竹 · 規劃到交屋" : "Hsinchu · Plan to handover"}
           title={zh ? <>從設計，<br />{accent("到入住。")}</> : <>From plan<br />{accent("to move-in.")}</>}
           body={t(
-            "We design, install and hand over a working HomeKit home. Visit the showroom and try it first.",
-            "我們負責規劃、安裝並交付一個真正運作的 HomeKit 智慧家。歡迎先到展示間親自體驗。",
+            "We plan, design and install your HomeKit home, starting with an on-site visit to review the space and how you live.",
+            "我們負責規劃、設計與安裝，先到府了解空間與你的生活方式，再建議最合適的 HomeKit 配置。",
           )}
           primary={visit} secondary={explore} />
       ),
@@ -170,6 +172,7 @@ function HeroSlides() {
       designedBg="radial-gradient(100% 90% at 82% 40%, #e3f3f7 0%, #F3F5F6 55%, #eef1f2 100%)"
       canvasColor="#5fb8cc"
       accent="#7ccbdc"
+      track="rgba(120,134,140,.45)"
     />
   );
 }
